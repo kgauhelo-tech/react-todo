@@ -218,29 +218,151 @@ export const MainView = () => {
         <div className="content-container">
           <div className="todo-display">
             {todoList && todoList.length > 0 ? (
-              <div className="todo-item-cont">
-                {todoList.map((todo) => (
-                  <ListItems
-                    onEdit={() => {
-                      const currentTask = currentTodo(todo ? todo.id : "");
-                      setTodo(currentTask);
-                      setShowEdit(!showEdit);
-                    }}
-                    onCheck={
-                      todo
-                        ? () => updateStatus(todo.id, todo.isComplete)
-                        : () => {}
+              <>
+                <div
+                  className={`${filter === "all" ? "todo-item-cont" : "hidden"}`}
+                >
+                  {todoList
+                    .filter((item) => {
+                      return searchValue?.toLowerCase() === ""
+                        ? item
+                        : item.title
+                            .toLocaleLowerCase()
+                            .includes(searchValue ?? "");
+                    })
+                    .map((todo) => (
+                      <ListItems
+                        key={todo.id}
+                        isSelected={ids.includes(todo.id)}
+                        onSelectItem={() => {
+                          const index = ids.findIndex((id) => id === todo.id);
+                          if (index > -1) {
+                            const idList = ids.slice();
+                            idList.splice(index, 1);
+                            setIds(idList);
+                          } else {
+                            setIds([...ids, todo.id]);
+                          }
+                        }}
+                        onEdit={() => {
+                          const currentTask = currentTodo(todo ? todo.id : "");
+                          setTodo(currentTask);
+                          setShowEdit(!showEdit);
+                        }}
+                        onCheck={
+                          todo
+                            ? () => updateStatus(todo.id, todo.isComplete)
+                            : () => {}
+                        }
+                        onNavigateToDetails={() => {
+                          const currentTask = currentTodo(todo ? todo.id : "");
+                          setTodo(currentTask);
+                          handleNavigation(currentTask ? currentTask.id : "");
+                        }}
+                        selectionState={selectionState}
+                        todo={todo}
+                      />
+                    ))}
+                </div>
+
+                <div
+                  className={`${filter === "complete" ? "todo-item-cont" : "hidden"}`}
+                >
+                  {todoList.map((todo) => {
+                    if (todo.isComplete) {
+                      return (
+                        <ListItems
+                          key={todo.id}
+                          isSelected={ids.includes(todo.id)}
+                          onSelectItem={() => {
+                            console.log(ids, "pre selection logic");
+
+                            const index = ids.findIndex((id) => id === todo.id);
+                            if (index > -1) {
+                              const idList = ids.slice();
+                              idList.splice(index, 1);
+                              setIds(idList);
+                            } else {
+                              setIds([...ids, todo.id]);
+                            }
+                            console.log(ids, "ids post-selection");
+                          }}
+                          onEdit={() => {
+                            const currentTask = currentTodo(
+                              todo ? todo.id : "",
+                            );
+                            setTodo(currentTask);
+                            setShowEdit(!showEdit);
+                          }}
+                          onCheck={
+                            todo
+                              ? () => updateStatus(todo.id, todo.isComplete)
+                              : () => {}
+                          }
+                          onNavigateToDetails={() => {
+                            const currentTask = currentTodo(
+                              todo ? todo.id : "",
+                            );
+                            setTodo(currentTask);
+                            handleNavigation(currentTask ? currentTask.id : "");
+                          }}
+                          selectionState={selectionState}
+                          todo={todo}
+                        />
+                      );
                     }
-                    onDelete={() => setShowDelete(true)}
-                    onNavigateToDetails={() => {
-                      const currentTask = currentTodo(todo ? todo.id : "");
-                      setTodo(currentTask);
-                      handleNaviattion(currentTask ? currentTask.id : "");
-                    }}
-                    todo={todo}
-                  />
-                ))}
-              </div>
+                  })}
+                </div>
+
+                <div
+                  className={`${filter === "incomplete" ? "todo-item-cont" : "hidden"}`}
+                >
+                  {todoList.map((todo) => {
+                    if (!todo.isComplete) {
+                      return (
+                        <ListItems
+                          key={todo.id}
+                          isSelected={ids.includes(todo.id)}
+                          onSelectItem={() => {
+                            console.log(ids, "pre selection logic");
+
+                            const index = ids.findIndex((id) => id === todo.id);
+                            if (index > -1) {
+                              const idList = ids.slice();
+                              idList.splice(index, 1);
+                              setIds(idList);
+                            } else {
+                              setIds([...ids, todo.id]);
+                            }
+                            console.log(ids, "ids post-selection");
+                          }}
+                          onEdit={() => {
+                            const currentTask = currentTodo(
+                              todo ? todo.id : "",
+                            );
+                            setTodo(currentTask);
+                            setShowEdit(!showEdit);
+                          }}
+                          onCheck={
+                            todo
+                              ? () => updateStatus(todo.id, todo.isComplete)
+                              : () => {}
+                          }
+                          onNavigateToDetails={() => {
+                            const currentTask = currentTodo(
+                              todo ? todo.id : "",
+                            );
+                            setTodo(currentTask);
+                            handleNavigation(currentTask ? currentTask.id : "");
+                          }}
+                          selectionState={selectionState}
+                          todo={todo}
+                        />
+                      );
+                    }
+                  })}
+                </div>
+              </>
             ) : (
               <div className="empty-img-cont">
                 <img src={DetectiveImage} alt="" />
@@ -248,9 +370,37 @@ export const MainView = () => {
               </div>
             )}
 
-            <button className="add-btn" onClick={() => setShowCreate(true)}>
-              <Add></Add>
-            </button>
+            <div className="btns-container">
+              {selectionState && (
+                <button
+                  className="add-btn"
+                  onClick={() => setSelectionState(false)}
+                >
+                  <X />
+                </button>
+              )}
+
+              <button
+                className="delete-btn"
+                onClick={() => {
+                  if (ids.length > 0) {
+                    selectionState
+                      ? setShowDelete(true)
+                      : setSelectionState(true);
+                  } else {
+                    selectionState ? () => {} : setSelectionState(true);
+                  }
+                }}
+              >
+                <Trash3 />
+              </button>
+
+              {!selectionState && (
+                <button className="add-btn" onClick={() => setShowCreate(true)}>
+                  <Add></Add>
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
